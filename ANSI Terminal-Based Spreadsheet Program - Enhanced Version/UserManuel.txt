@@ -1,0 +1,10 @@
+You have to write formulas like "=A1+A2" not "= A1 + A2 "
+When you want to save a sheet to a .csv file. You have to press ">" then it will ask filename.
+
+You have to write ".csv" when loading and saving sheet.
+After the quit, program will ask "Do you want to load a csv or u want to go?"
+If u want to resize you have to go border and try to go out of borders and it will resize automatically.
+When you are entering your choice. It will be shown after the "Enter" key because of Ansiterminal.h and its implementations.
+You can see documents from PDF&HTML directory.
+I added MakeFile so if you want to run the program just write make run.
+No need to other informations.Program will help you.
