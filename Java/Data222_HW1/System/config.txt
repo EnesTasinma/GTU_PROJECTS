@@ -1,0 +1,5 @@
+SPI,SPI,UART,I2C,SPI,OneWire,UART
+4
+2
+7
+3

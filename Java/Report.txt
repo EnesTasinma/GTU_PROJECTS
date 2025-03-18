@@ -1,0 +1,63 @@
+PLEASE READ BOTTOM!
+
+📌 Homework #1 Report
+Course: CSE222 / BİL505 - Data Structures and Algorithms
+Title: Embedded System Device Management using OOP
+Submission Date: 09/03/2025
+Author: Hamdi Enes Taşınma
+
+1️⃣ Overview
+This project implements a device management system for an embedded system where multiple devices communicate via different protocols. The system is designed to:
+
+Manage ports and devices dynamically
+Support multiple communication protocols
+Ensure error handling without program termination
+Use OOP principles for extensibility and maintainability
+The system correctly implements functionalities such as adding/removing devices, controlling device states, handling communication protocols, and executing device-specific operations.
+
+2️⃣ System Architecture
+The project follows a modular and hierarchical OOP structure as required.
+
+📂 Main Components
+HWSystem (Main System Controller)
+
+Manages ports and devices
+Handles device operations (turn ON/OFF, execute commands)
+Reads configuration from config.txt
+Protocols (Protocol Interface & Implementations)
+
+I2C, SPI, UART, OneWire implement the Protocol interface.
+Each provides read() and write(String data) functions.
+Devices (Device Abstract Class & Subclasses)
+
+Sensor (Includes TempSensor, IMUSensor)
+Display (Includes LCD, OLED)
+WirelessIO (Includes Bluetooth, Wifi)
+MotorDriver (Includes PCA9685, SparkFunMD)
+Configuration & Execution
+
+config.txt defines available ports and device limits.
+The system processes user commands dynamically.
+3️⃣ Features & Functionalities
+✅ Device & Port Management
+✔ addDev(devName, portID, devID): Adds a new device to a port
+✔ rmDev(portID): Removes a device from a port if it's OFF
+✔ list ports: Displays occupied and available ports
+✔ list <devType>: Lists connected devices by type
+
+✅ Device Operations
+✔ turnON(portID): Turns a device ON (calls protocol.write("turnON"))
+✔ turnOFF(portID): Turns a device OFF
+✔ readSensor(devID): Reads data from sensors
+✔ printDisplay(devID, "message"): Prints data to a display
+✔ readWireless(devID) / writeWireless(devID, "msg"): Simulates wireless communication
+✔ setMotorSpeed(devID, speed): Sets speed for a motor driver
+
+✅ Error Handling (Without Termination)
+✔ Prevents adding devices beyond the specified limit
+✔ Prevents assigning incompatible devices to ports
+✔ Prevents removing an active device
+✔ Prevents executing operations on an inactive or non-existent device
+✔ Detects invalid commands and gives appropriate error messages
+
+Hello teacher. I realy try to create makefile but in macOS I couln't do it. Every time it compiled but can't find main.class. Sorry For that!
