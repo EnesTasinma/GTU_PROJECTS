@@ -162,6 +162,11 @@ public class HWSystem{
     }
 
     public void addDev(String devName, int portID, int devID) {
+        if(portID > Ports.size() || portID < 0){
+            System.err.println("Invalid portID!");
+            return;
+        }
+        
         Devices device;
         
         switch (devName) {
@@ -199,6 +204,7 @@ public class HWSystem{
                 device = new Wifi(Ports.get(portID));
                 break;
             }
+
             String devType;
             devType = device.getDevType();
             if(device.getProtocol() == null){
