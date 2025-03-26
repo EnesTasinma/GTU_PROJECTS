@@ -2,9 +2,6 @@ package HWSystem.Devices;
 
 public abstract class Sensor extends Device {
 
-    public static float getRandomFloatInRange(float min, float max) {
-        return min + (float) Math.random() * (max - min);
-    }
 
     @Override
     public String getDevType(){

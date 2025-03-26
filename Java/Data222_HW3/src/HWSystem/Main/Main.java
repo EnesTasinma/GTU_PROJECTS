@@ -11,7 +11,6 @@ public class Main {
 
         try {
             while (true) {
-                System.out.println("Commands:");
                 String command = scanner.nextLine().trim();
 
                 if (command.isEmpty()) {

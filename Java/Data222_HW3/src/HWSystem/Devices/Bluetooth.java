@@ -5,14 +5,13 @@ import HWSystem.Protocols.UART;
 
 public class Bluetooth extends WirelessIO {
 
-    public Bluetooth(Protocol protocol ,int ID){
+    public Bluetooth(Protocol protocol){
         if(!(protocol instanceof UART)){
             System.err.println("Bluetooth only supports UART protocol.");
             this.protocol = null;
         }
         else{
             this.protocol = protocol;
-            DevID4Info = ID;
             state = State.OFF;
         }
     }
@@ -31,31 +30,29 @@ public class Bluetooth extends WirelessIO {
 
     @Override
     public void sendData(String dt){
-        protocol.write(dt);
-        System.out.println(this.getName() + " Sending Data: " + dt);
+        System.out.println(this.getName() + " " + this.getDevType() + ": Sending \"" + dt + "\"");
     }
 
     @Override
     public String recvData(){
-        protocol.read();
-        return this.getName() + " Reciving Data. ";
+        return this.getName() +" " + this.getDevType() + ": Received \"Some Data\"";
     }
 
     @Override
     public void turnON(){
-        System.out.println(this.getName() + " is turning on..!");
+        System.out.println(this.getName() + ": Turning ON");
         state = State.ON;
     }
 
     @Override
     public void turnOFF(){
-        System.out.println(this.getName() + " is turning off..!");
+        System.out.println(this.getName() + " Turning OFF");
         state = State.OFF;
     }
     
     @Override
     public String getName() {
-        return "Bluetooth.";
+        return "Bluetooth";
     }
 
     @Override

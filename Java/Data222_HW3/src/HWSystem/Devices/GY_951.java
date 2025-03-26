@@ -6,7 +6,7 @@ import HWSystem.Protocols.UART;
 
 public class GY_951 extends IMUSensor {
 
-    public GY_951(Protocol protocol, int ID){
+    public GY_951(Protocol protocol){
         if(!(protocol instanceof SPI || protocol instanceof UART)){
             System.err.println("GY_951 only supports SPI and UART protocols.");
             this.protocol = null;
@@ -14,7 +14,6 @@ public class GY_951 extends IMUSensor {
         }
         else {
             this.protocol = protocol;
-            DevID4Info = ID;
             state = State.OFF;
         }
     }
@@ -32,42 +31,30 @@ public class GY_951 extends IMUSensor {
     @Override
     public  float getAccel(){
         protocol.read();
-        return getRandomFloatInRange(5.0f, 70.0f);
+        return 1.00f;
     }
 
     @Override
     public  float getRot(){
         protocol.read();
-        return getRandomFloatInRange(5.0f, 70.0f);
+        return 0.50f;
     }
 
     @Override
     public void turnON(){
-        System.out.println(this.getName() + " is turning on..!");
+        System.out.println(this.getName() + ": Turning ON");
         state = State.ON;
-
-        if (protocol != null) {
-            protocol.write("TURN_ON " + getName());
-        } else {
-            System.err.println("Protocol is not set for " + getName());
-        }
     }
 
     @Override
     public void turnOFF(){
-        System.out.println(this.getName() + " is turning off..!");
+        System.out.println(this.getName() + " Turning OFF");
         state = State.OFF;
-
-        if (protocol != null) {
-            protocol.write("TURN_OFF " + getName());
-        } else {
-            System.err.println("Protocol is not set for " + getName());
-        }
     }
     
     @Override
     public String getName() {
-        return "GY_951.";
+        return "GY_951";
     }
 
     @Override

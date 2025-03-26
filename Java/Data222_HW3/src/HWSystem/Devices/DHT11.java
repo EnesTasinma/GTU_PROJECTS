@@ -5,14 +5,13 @@ import HWSystem.Protocols.Protocol;
 
 public class DHT11 extends TempSensor {
 
-    public DHT11(Protocol protocol, int ID){
+    public DHT11(Protocol protocol){
         if(!(protocol instanceof OneWire)){
             System.err.println("DHT11 supports only OneWire protocol.");
             this.protocol = null;
         }
         else {
             this.protocol = protocol;
-            DevID4Info = ID;
             state = State.OFF;
         }
     }
@@ -30,36 +29,24 @@ public class DHT11 extends TempSensor {
     @Override
     public float getTemp(){
         protocol.read();
-        return getRandomFloatInRange(5.0f, 70.0f);
+        return 24.00f;
     }
 
     @Override
     public void turnON(){
-        System.out.println(this.getName() + " is turning on..!");
+        System.out.println(this.getName() + ": Turning ON");
         state = State.ON;
-
-        if (protocol != null) {
-            protocol.write("TURN_ON " + getName());
-        } else {
-            System.err.println("Protocol is not set for " + getName());
-        }
     }
 
     @Override
     public void turnOFF(){
-        System.out.println(this.getName() + " is turning off..!");
+        System.out.println(this.getName() + " Turning OFF");
         state = State.OFF;
-
-        if (protocol != null) {
-            protocol.write("TURN_OFF " + getName());
-        } else {
-            System.err.println("Protocol is not set for " + getName());
-        }
     }
     
     @Override
     public String getName() {
-        return "DHT11.";
+        return "DHT11";
     }
 
     @Override

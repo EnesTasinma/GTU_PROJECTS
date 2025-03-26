@@ -9,7 +9,7 @@ public abstract class IMUSensor extends Sensor {
 
     @Override
     public String data2String(){
-        return String.format("Acceleration: %.2f m/s, Rotation: %.2f degrees/sec", getAccel(), getRot());
+        return String.format("Accel: %.2f, Rot: %.2f", getAccel(), getRot());
     }
 
     public abstract float getAccel();

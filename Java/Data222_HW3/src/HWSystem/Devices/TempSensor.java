@@ -10,7 +10,7 @@ public abstract class TempSensor extends Sensor {
     @Override
     public String data2String(){
 
-        return String.format("Temperature: %.2f °C", getTemp());
+        return String.format("Temp: %.2fC", getTemp());
 
     }
 
