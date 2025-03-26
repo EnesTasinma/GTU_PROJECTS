@@ -37,13 +37,13 @@ public class BME280 extends TempSensor {
 
     @Override
     public void turnON(){
-        System.out.println(this.getName() + ": Turning ON");
+        System.out.println(this.getName() + ": Turning ON.");
         state = State.ON;
     }
 
     @Override
     public void turnOFF(){
-        System.out.println(this.getName() + " Turning OFF");
+        System.out.println(this.getName() + ": Turning OFF.");
         state = State.OFF;
     }
     

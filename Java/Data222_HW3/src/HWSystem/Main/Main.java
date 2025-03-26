@@ -138,7 +138,7 @@ public class Main {
                     break;
 
                 case "exit":
-                    System.out.println("Exiting...");
+                    System.out.println("Exiting ...");
                     break;
 
                 default:

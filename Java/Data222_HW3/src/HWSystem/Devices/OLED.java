@@ -29,18 +29,18 @@ public class OLED extends Display {
 
     @Override
     public void printData(String Dt){
-        System.out.println(this.getName() + " " + ": Printing \"" + Dt + "\"");
+        System.out.println(this.getName() + ": Printing \"" + Dt + "\".");
     }
 
     @Override
     public void turnON(){
-        System.out.println(this.getName() + ": Turning ON");
+        System.out.println(this.getName() + ": Turning ON.");
         state = State.ON;
     }
 
     @Override
     public void turnOFF(){
-        System.out.println(this.getName() + " Turning OFF");
+        System.out.println(this.getName() + ": Turning OFF.");
         state = State.OFF;
     }
     

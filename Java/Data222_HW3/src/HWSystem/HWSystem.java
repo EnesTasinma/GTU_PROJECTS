@@ -213,7 +213,7 @@ public class HWSystem{
         }
         else{
             Devices.get(portID).turnON();
-            PortFileAction(portID, "Writing \"" + "turnON\"");
+            PortFileAction(portID, "Writing \"" + "turnON\".");
         }
     }
 
@@ -228,7 +228,7 @@ public class HWSystem{
         }
         else {
             Devices.get(portID).turnOFF();
-            PortFileAction(portID, "Writing \"" + "turnOFF\"");
+            PortFileAction(portID, "Writing \"" + "turnOFF\".");
         }
     }
 
@@ -511,7 +511,7 @@ public class HWSystem{
     }
 
     public void list(){
-        System.out.println("list of ports");
+        System.out.println("list of ports:");
         ListIterator<Protocol> portIterator = Ports.listIterator();
         int i = 0;
 
@@ -618,7 +618,7 @@ public class HWSystem{
 
     public void listDev(String DevTType){
 
-        System.out.println("List of " + DevTType + "s");
+        System.out.println("list of " + DevTType + "s:");
         ListIterator<Protocol> portIterator = Ports.listIterator();
         int i = 0;
 
@@ -717,7 +717,7 @@ public class HWSystem{
             System.err.println("This DevID index does not have a device!");
             return;
         }else if(Disp.get(DevID).getState() == State.ON){
-            System.out.println(Sens.get(DevID).getName() + " " + Sens.get(DevID).getDevType() + " " + Sens.get(DevID).data2String());
+            System.out.println(Sens.get(DevID).getName() + " " + Sens.get(DevID).getDevType() + ": " + Sens.get(DevID).data2String());
             Protocol tempProtocol = Sens.get(DevID).getProtocol();
             int tempIndex = getPortIndex(tempProtocol);
             PortFileAction(tempIndex, "Reading.");
@@ -744,7 +744,7 @@ public class HWSystem{
         Disp.get(DevID).printData(str);
         Protocol temProtocol = Disp.get(DevID).getProtocol();
         int tempIndex = getPortIndex(temProtocol);
-        PortFileAction(tempIndex, "Writing \"" + str + "\"");
+        PortFileAction(tempIndex, "Writing \"" + str + "\".");
     }
 
     public void readWireless(int DevID){
@@ -776,7 +776,7 @@ public class HWSystem{
         wireless.get(DevID).sendData(str);
         Protocol temProtocol = wireless.get(DevID).getProtocol();
         int tempIndex = getPortIndex(temProtocol);
-        PortFileAction(tempIndex, "Writing \"" + str + "\"");
+        PortFileAction(tempIndex, "Writing \"" + str + "\".");
     }
 
     public void setMotorSpeed(int DevID, int sp){
@@ -792,7 +792,7 @@ public class HWSystem{
         MotDev.get(DevID).setMotorSpeed(sp);
         Protocol temProtocol = MotDev.get(DevID).getProtocol();
         int tempIndex = getPortIndex(temProtocol);
-        PortFileAction(tempIndex, "Writing \"" + sp + "\"");
+        PortFileAction(tempIndex, "Writing \"" + sp + "\".");
     }
 }
 

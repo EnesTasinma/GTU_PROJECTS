@@ -29,13 +29,13 @@ public class SparkFunMD extends MotorDriver{
 
     @Override
     public void turnON(){
-        System.out.println(this.getName() + ": Turning ON");
+        System.out.println(this.getName() + ": Turning ON.");
         state = State.ON;
     }
 
     @Override
     public void turnOFF(){
-        System.out.println(this.getName() + " Turning OFF");
+        System.out.println(this.getName() + ": Turning OFF.");
         state = State.OFF;
     }
     
@@ -52,7 +52,7 @@ public class SparkFunMD extends MotorDriver{
     @Override
     public void setMotorSpeed(int Sp){
         if(protocol != null){
-            System.out.println(this.getName() + " " + ": Setting speed to " + Sp);
+            System.out.println(this.getName() + ": Setting speed to " + Sp + ".");
         }
         else{
             System.err.println("Protocol is not set for " + getName());

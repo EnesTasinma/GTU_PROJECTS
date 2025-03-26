@@ -30,23 +30,23 @@ public class Bluetooth extends WirelessIO {
 
     @Override
     public void sendData(String dt){
-        System.out.println(this.getName() + " " + this.getDevType() + ": Sending \"" + dt + "\"");
+        System.out.println(this.getName()  + ": Sending \"" + dt + "\".");
     }
 
     @Override
     public String recvData(){
-        return this.getName() +" " + this.getDevType() + ": Received \"Some Data\"";
+        return this.getName() + ": Received \"Some Data\".";
     }
 
     @Override
     public void turnON(){
-        System.out.println(this.getName() + ": Turning ON");
+        System.out.println(this.getName() + ": Turning ON.");
         state = State.ON;
     }
 
     @Override
     public void turnOFF(){
-        System.out.println(this.getName() + " Turning OFF");
+        System.out.println(this.getName() + ": Turning OFF.");
         state = State.OFF;
     }
     
