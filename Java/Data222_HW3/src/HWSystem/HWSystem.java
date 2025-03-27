@@ -11,7 +11,6 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.ListIterator;
 import java.util.Scanner;
 import java.util.Stack;
 
@@ -177,30 +176,6 @@ public class HWSystem {
         } catch (IOException ex) {
             System.err.println("Error writing to log file: " + ex.getMessage());
         }
-    }
-
-    public int getPortIndex(Protocol target) {
-        Iterator<Protocol> iterator = Ports.iterator();
-        int index = 0;
-
-        while (iterator.hasNext()) {
-            Protocol current = iterator.next();
-            if (current == target) { // referans karşılaştırması
-                return index;
-            }
-            index++;
-        }
-
-        return -1; // Bulunamadıysa
-    }
-
-    public void printConfig() {
-        System.out.println("Ports: " + this.Ports);
-        System.out.println("Devices: " + this.Devices);
-        System.out.println("Number of Sensors: " + this.NumberOfSensors);
-        System.out.println("Number of Displays: " + this.NumberOfDisplay);
-        System.out.println("Number of Wireless IO: " + this.NumberOfWirelessIO);
-        System.out.println("Number of Motor Drivers: " + this.NumberOfMotorDrivers);
     }
 
     public void WriteToPorts() {
@@ -488,7 +463,7 @@ public class HWSystem {
 
     public void list() {
         System.out.println("list of ports:");
-        ListIterator<Protocol> portIterator = Ports.listIterator();
+        Iterator<Protocol> portIterator = Ports.listIterator();
         int i = 0;
 
         while (portIterator.hasNext()) {
@@ -496,7 +471,7 @@ public class HWSystem {
             System.out.print(i + " " + currentPort.getProtocolName() + " ");
 
             if (currentPort.isEmpty()) {
-                System.out.print("empty ");
+                System.out.print("empty");
             } else {
                 System.out.print("occupied ");
             }
@@ -513,7 +488,7 @@ public class HWSystem {
     public void listDev(String DevTType) {
 
         System.out.println("list of " + DevTType + "s:");
-        ListIterator<Protocol> portIterator = Ports.listIterator();
+        Iterator<Protocol> portIterator = Ports.listIterator();
         int i = 0;
 
         while (portIterator.hasNext()) {
