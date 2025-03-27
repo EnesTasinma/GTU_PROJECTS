@@ -8,16 +8,19 @@ import java.util.Scanner;
 
 public class Main {
 
-    public static void main(String[] args){
+    public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         HWSystem sys = new HWSystem();
+        sys.readConfigFile(args[0]);
 
         Queue<String> inputQueue = new LinkedList<>();
 
         // 1. AŞAMA: KULLANICIDAN KOMUTLARI TOPLA
         while (true) {
             String command = scanner.nextLine().trim();
-            if (command.isEmpty()) continue;
+            if (command.isEmpty()) {
+                continue;
+            }
 
             inputQueue.add(command);
 
@@ -41,7 +44,7 @@ public class Main {
                             System.out.println("Error: Invalid portID.");
                         }
                     } else {
-                        System.out.println("Usage: turnON <portID>");
+                        System.err.println("Usage: turnON <portID>");
                     }
                     break;
 
@@ -53,7 +56,7 @@ public class Main {
                             System.out.println("Error: Invalid portID.");
                         }
                     } else {
-                        System.out.println("Usage: turnOFF <portID>");
+                        System.err.println("Usage: turnOFF <portID>");
                     }
                     break;
 
@@ -65,7 +68,7 @@ public class Main {
                             System.out.println("Error: Invalid portID or devID.");
                         }
                     } else {
-                        System.out.println("Usage: addDev <devName> <portID> <devID>");
+                        System.err.println("Usage: addDev <devName> <portID> <devID>");
                     }
                     break;
 
@@ -77,7 +80,7 @@ public class Main {
                             System.out.println("Error: Invalid portID.");
                         }
                     } else {
-                        System.out.println("Usage: rmDev <portID>");
+                        System.err.println("Usage: rmDev <portID>");
                     }
                     break;
 
@@ -89,7 +92,7 @@ public class Main {
                             sys.listDev(parts[1]);
                         }
                     } else {
-                        System.out.println("Usage: list ports or list <devType>");
+                        System.err.println("Usage: list ports or list <devType>");
                     }
                     break;
 
@@ -97,7 +100,7 @@ public class Main {
                     try {
                         sys.readSensor(Integer.parseInt(parts[1]));
                     } catch (Exception e) {
-                        System.out.println("Usage: readSensor <devID>");
+                        System.err.println("Usage: readSensor <devID>");
                     }
                     break;
 
@@ -109,7 +112,7 @@ public class Main {
                             System.out.println("Error: Invalid devID.");
                         }
                     } else {
-                        System.out.println("Usage: printDisplay <devID> <String>");
+                        System.err.println("Usage: printDisplay <devID> <String>");
                     }
                     break;
 
@@ -117,7 +120,7 @@ public class Main {
                     try {
                         sys.readWireless(Integer.parseInt(parts[1]));
                     } catch (Exception e) {
-                        System.out.println("Usage: readWireless <devID>");
+                        System.err.println("Usage: readWireless <devID>");
                     }
                     break;
 
@@ -125,7 +128,7 @@ public class Main {
                     try {
                         sys.writeWireless(Integer.parseInt(parts[1]), parts[2]);
                     } catch (Exception e) {
-                        System.out.println("Usage: writeWireless <devID> <data>");
+                        System.err.println("Usage: writeWireless <devID> <data>");
                     }
                     break;
 
@@ -133,20 +136,21 @@ public class Main {
                     try {
                         sys.setMotorSpeed(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
                     } catch (Exception e) {
-                        System.out.println("Usage: setMotorSpeed <devID> <speed>");
+                        System.err.println("Usage: setMotorSpeed <devID> <speed>");
                     }
                     break;
 
                 case "exit":
                     System.out.println("Exiting ...");
+                    sys.WriteToPorts();
                     break;
 
                 default:
-                    System.out.println("Invalid command!");
+                    System.err.println("Invalid command!");
             }
         }
 
         scanner.close();
-    
+
     }
 }

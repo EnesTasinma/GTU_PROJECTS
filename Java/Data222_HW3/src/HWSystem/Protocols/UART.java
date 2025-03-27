@@ -3,7 +3,7 @@ package HWSystem.Protocols;
 public class UART implements Protocol {
 
     @Override
-    public String toString(){
+    public String toString() {
         return "UART";
     }
 
@@ -15,14 +15,22 @@ public class UART implements Protocol {
     }
 
     @Override
-    public void setEmpty(boolean val){
+    public void setEmpty(boolean val) {
         empty = val;
     }
 
     @Override
-    public String getProtocolName() { return "UART"; }
+    public String getProtocolName() {
+        return "UART";
+    }
+
     @Override
-    public String read() { return "UART: Reading."; }
+    public String read() {
+        return "Reading.";
+    }
+
     @Override
-    public void write(String data) { System.out.println("UART: Writing \"" + data + "\"."); }
+    public String write(String data) {
+        return "Writing \"" + data + "\".";
+    }
 }

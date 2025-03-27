@@ -1,9 +1,14 @@
 package HWSystem.Protocols;
 
 public interface Protocol {
+
     String getProtocolName();
+
     String read();
-    void write(String data);
+
+    String write(String data);
+
     boolean isEmpty();
+
     void setEmpty(boolean val);
 }

@@ -3,7 +3,7 @@ package HWSystem.Protocols;
 public class OneWire implements Protocol {
 
     @Override
-    public String toString(){
+    public String toString() {
         return "OneWire";
     }
 
@@ -15,14 +15,22 @@ public class OneWire implements Protocol {
     }
 
     @Override
-    public void setEmpty(boolean val){
+    public void setEmpty(boolean val) {
         empty = val;
     }
-    
+
     @Override
-    public String getProtocolName() { return "OneWire"; }
+    public String getProtocolName() {
+        return "OneWire";
+    }
+
     @Override
-    public String read() { return "OneWire: Reading."; }
+    public String read() {
+        return "Reading.";
+    }
+
     @Override
-    public void write(String data) { System.out.println("OneWire: Writing \"" + data + "\"."); }
+    public String write(String data) {
+        return "Writing \"" + data + "\".";
+    }
 }

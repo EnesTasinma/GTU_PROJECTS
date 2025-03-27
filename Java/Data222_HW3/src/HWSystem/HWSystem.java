@@ -7,13 +7,15 @@ import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.ListIterator;
 import java.util.Scanner;
 import java.util.Stack;
 
-public class HWSystem{
+public class HWSystem {
 
     private ArrayList<Protocol> Ports;
     private ArrayList<Device> Devices;
@@ -21,6 +23,7 @@ public class HWSystem{
     private ArrayList<Sensor> Sens;
     private ArrayList<WirelessIO> wireless;
     private ArrayList<Display> Disp;
+    private ArrayList<String> PortsFileHelper;
 
     private int NumberOfSensors;
     private int NumberOfDisplay;
@@ -30,6 +33,11 @@ public class HWSystem{
     // Constructor
     public HWSystem() {
 
+    }
+
+    // Method to read configuration file and assign values
+    public void readConfigFile(String filename) {
+
         //Initialize lists properly with a loop
         this.Ports = new ArrayList<>();
         this.Devices = new ArrayList<>();
@@ -37,18 +45,8 @@ public class HWSystem{
         this.Sens = new ArrayList<>();
         this.wireless = new ArrayList<>();
         this.Disp = new ArrayList<>();
+        this.PortsFileHelper = new ArrayList<>();
 
-        this.readConfigFile("config1.txt");
-
-        // Fill lists with null values up to expected size
-        for (int i = 0; i < Ports.size(); i++) {
-            Devices.add(null);
-        }
-
-    }
-
-    // Method to read configuration file and assign values
-    public void readConfigFile(String filename) {
         try {
             Scanner scanner = new Scanner(new File(filename));
 
@@ -75,7 +73,10 @@ public class HWSystem{
             LinkedList<String> portList = new LinkedList<>();
             if (portLine != null && !portLine.isEmpty()) {
                 String[] portArray = portLine.split("\\s*,\\s*");
-                for (String port : portArray) {
+                List<String> tempList = Arrays.asList(portArray);
+                Iterator<String> iterator = tempList.iterator();
+                while (iterator.hasNext()) {
+                    String port = iterator.next();
                     portList.add(port.trim());
                 }
             }
@@ -87,8 +88,13 @@ public class HWSystem{
                 Ports.add(createProtocolInstance(portType));
             }
 
+            Iterator<Protocol> portIterator = Ports.iterator();
+            while (portIterator.hasNext()) {
+                portIterator.next(); // sadece ilerlemek için
+                Devices.add(null);
+            }
+
             scanner.close();
-        
 
             Iterator<Protocol> iterator = Ports.iterator();
             int index = 0;
@@ -98,10 +104,10 @@ public class HWSystem{
                 String protocolName = protocol.getProtocolName();
 
                 String fileName;
-                
+
                 fileName = protocolName + "_" + index + ".log";
 
-                File logFile = new File(fileName);
+                File logFile = new File("logs/" + fileName);
                 try {
                     logFile.createNewFile();
 
@@ -114,8 +120,6 @@ public class HWSystem{
 
                 index++;
             }
-
-            
 
         } catch (FileNotFoundException e) {
             System.err.println("Config file not found: " + e.getMessage());
@@ -146,14 +150,14 @@ public class HWSystem{
             System.err.println("Error: Invalid port index " + portIndex);
             return;
         }
-    
+
         String protocolLabel = Ports.get(portIndex).getProtocolName();
         String fileName = protocolLabel + "_" + portIndex + ".log";
-        File file = new File(fileName);
-    
+        File file = new File("logs/" + fileName);
+
         Stack<String> actionStack = new Stack<>();
         actionStack.push(operation);
-    
+
         if (file.exists()) {
             try (Scanner reader = new Scanner(file)) {
                 while (reader.hasNextLine()) {
@@ -164,7 +168,7 @@ public class HWSystem{
                 return;
             }
         }
-    
+
         try (FileWriter output = new FileWriter(file)) {
             Iterator<String> itr = actionStack.iterator();
             while (itr.hasNext()) {
@@ -174,14 +178,11 @@ public class HWSystem{
             System.err.println("Error writing to log file: " + ex.getMessage());
         }
     }
-    
-    
-    
 
     public int getPortIndex(Protocol target) {
         Iterator<Protocol> iterator = Ports.iterator();
         int index = 0;
-    
+
         while (iterator.hasNext()) {
             Protocol current = iterator.next();
             if (current == target) { // referans karşılaştırması
@@ -189,7 +190,7 @@ public class HWSystem{
             }
             index++;
         }
-    
+
         return -1; // Bulunamadıysa
     }
 
@@ -202,42 +203,52 @@ public class HWSystem{
         System.out.println("Number of Motor Drivers: " + this.NumberOfMotorDrivers);
     }
 
-    public void turnON(int portID){
-        if(portID < 0 || Ports.get(portID).isEmpty() == true || Devices.get(portID) == null || portID >= Ports.size()){
-            System.err.println("Invalid portID. Port  may be 'null', ID may be less than zero or This index is empty already!");
-            return;
-        }
-        if(Devices.get(portID).getState() == State.ON){
-            System.err.println("This device is alread turned ON!");
-            return;
-        }
-        else{
-            Devices.get(portID).turnON();
-            PortFileAction(portID, "Writing \"" + "turnON\".");
+    public void WriteToPorts() {
+        Iterator<String> iterator = PortsFileHelper.iterator();
+        while (iterator.hasNext()) {
+            String line = iterator.next();
+            int spaceIndex = line.indexOf(' ');
+            int index = Integer.parseInt(line.substring(0, spaceIndex).trim());
+            String operation = line.substring(spaceIndex + 1).trim();
+
+            PortFileAction(index, operation);
         }
     }
 
-    public void turnOFF(int portID){
-        if(portID < 0 || Devices.get(portID) == null || Ports.get(portID).isEmpty() == true || portID >= Ports.size()){
+    public void turnON(int portID) {
+        if (portID < 0 || Ports.get(portID).isEmpty() == true || Devices.get(portID) == null || portID >= Ports.size()) {
             System.err.println("Invalid portID. Port  may be 'null', ID may be less than zero or This index is empty already!");
             return;
         }
-        if(Devices.get(portID).getState() == State.OFF){
+        if (Devices.get(portID).getState() == State.ON) {
             System.err.println("This device is alread turned ON!");
             return;
+        } else {
+            Devices.get(portID).turnON();
+            PortsFileHelper.add("" + portID + " " + Devices.get(portID).getProtocol().write("turnON"));
         }
-        else {
+    }
+
+    public void turnOFF(int portID) {
+        if (portID < 0 || Devices.get(portID) == null || Ports.get(portID).isEmpty() == true || portID >= Ports.size()) {
+            System.err.println("Invalid portID. Port  may be 'null', ID may be less than zero or This index is empty already!");
+            return;
+        }
+        if (Devices.get(portID).getState() == State.OFF) {
+            System.err.println("This device is alread turned ON!");
+            return;
+        } else {
             Devices.get(portID).turnOFF();
-            PortFileAction(portID, "Writing \"" + "turnOFF\".");
+            PortsFileHelper.add("" + portID + " " + Devices.get(portID).getProtocol().write("turnOFF"));
         }
     }
 
     public void addDev(String devName, int portID, int devID) {
-        if(portID >= Ports.size() || portID < 0){
+        if (portID >= Ports.size() || portID < 0) {
             System.err.println("Invalid portID!");
             return;
         }
-        if(devID < 0){
+        if (devID < 0) {
             System.err.println("Invalid devID!");
             return;
         }
@@ -249,71 +260,84 @@ public class HWSystem{
 
         String devType = "";
 
-        
         switch (devName) {
             case "SparkFunMD":
                 dev1 = new SparkFunMD(Ports.get(portID));
+                dev1.setPortID(portID);
                 devType = "MotorDriver";
                 break;
 
             case "PCA9685":
                 dev1 = new PCA9685(Ports.get(portID));
+                dev1.setPortID(portID);
                 devType = "MotorDriver";
                 break;
 
             case "Bluetooth":
                 dev2 = new Bluetooth(Ports.get(portID));
+                dev2.setPortID(portID);
                 devType = "WirelessIO";
                 break;
 
             case "Wifi":
                 dev2 = new Wifi(Ports.get(portID));
+                dev2.setPortID(portID);
                 devType = "WirelessIO";
                 break;
 
             case "LCD":
                 dev3 = new LCD(Ports.get(portID));
+                dev3.setPortID(portID);
                 devType = "Display";
                 break;
 
             case "OLED":
                 dev3 = new OLED(Ports.get(portID));
+                dev3.setPortID(portID);
                 devType = "Display";
                 break;
 
             case "GY951":
                 dev4 = new GY_951(Ports.get(portID));
+                dev4.setPortID(portID);
                 devType = "Sensor";
                 break;
 
             case "MPU6050":
                 dev4 = new MPU6050(Ports.get(portID));
+                dev4.setPortID(portID);
                 devType = "Sensor";
                 break;
 
             case "BME280":
                 dev4 = new BME280(Ports.get(portID));
+                dev4.setPortID(portID);
                 devType = "Sensor";
                 break;
 
             case "DHT11":
                 dev4 = new DHT11(Ports.get(portID));
+                dev4.setPortID(portID);
                 devType = "Sensor";
                 break;
 
             default:
                 System.err.println("Invalid Device Name!");
-                break;
-            }
+                return;
+        }
 
         switch (devType) {
             case "WirelessIO":
-                if(Ports.get(portID).isEmpty() && dev2.getProtocol() != null && this.NumberOfWirelessIO > 0){
+                if (Ports.get(portID).isEmpty() && dev2.getProtocol() != null && this.NumberOfWirelessIO > 0) {
                     {
-                        if(devID == wireless.size()) wireless.add(dev2);
-                        else if(devID < wireless.size() && wireless.get(devID) == null) wireless.set(devID, dev2);
-                        else{
-                            System.err.println("Couldn't add device!");
+                        if (devID == wireless.size()) {
+                            wireless.add(dev2);
+                            dev2.setDevID(devID);
+                        } else if (devID < wireless.size() && wireless.get(devID) == null) {
+                            wireless.set(devID, dev2);
+                            dev2.setDevID(devID);
+                        } else {
+                            System.err.println("Couldn't add device! Check your DevID");
                             return;
                         }
                     }
@@ -321,19 +345,22 @@ public class HWSystem{
                     Ports.get(portID).setEmpty(false);
                     this.NumberOfWirelessIO--;
                     System.out.println("Device added.");
-                }
-                else{
-                    System.err.println("Couldn't add device! Because it may port is not empty or you reached max device # or Invalid devID");
+                } else {
+                    System.err.println("Couldn't add device! Because it may port is not empty or you reached max device # or Invalid devID or you tried to add Device that it's protocol is null");
                 }
                 break;
 
             case "MotorDriver":
-                if(Ports.get(portID).isEmpty() && this.NumberOfMotorDrivers > 0 && dev1.getProtocol() != null){
+                if (Ports.get(portID).isEmpty() && this.NumberOfMotorDrivers > 0 && dev1.getProtocol() != null) {
                     {
-                        if(devID == MotDev.size()) MotDev.add(dev1);
-                        else if(devID < MotDev.size() && MotDev.get(devID) == null) MotDev.set(devID, dev1);
-                        else{
-                            System.err.println("Couldn't add device!");
+                        if (devID == MotDev.size()) {
+                            MotDev.add(dev1);
+                            dev1.setDevID(devID);
+                        } else if (devID < MotDev.size() && MotDev.get(devID) == null) {
+                            MotDev.set(devID, dev1);
+                            dev1.setDevID(devID);
+                        } else {
+                            System.err.println("Couldn't add device! Check your DevID");
                             return;
                         }
                     }
@@ -341,19 +368,22 @@ public class HWSystem{
                     Ports.get(portID).setEmpty(false);
                     this.NumberOfMotorDrivers--;
                     System.out.println("Device added.");
-                }
-                else{
-                    System.err.println("Couldn't add device! Because it may port is not empty or you reached max device # or Invalid devID");
+                } else {
+                    System.err.println("Couldn't add device! Because it may port is not empty or you reached max device # or Invalid devID or you tried to add Device that it's protocol is null");
                 }
                 break;
 
             case "Display":
-                if(Ports.get(portID).isEmpty() && this.NumberOfDisplay > 0 && devID == Disp.size() && dev3.getProtocol() != null){
+                if (Ports.get(portID).isEmpty() && this.NumberOfDisplay > 0 && dev3.getProtocol() != null) {
                     {
-                        if(devID == Disp.size()) Disp.add(dev3);
-                        else if(devID < Disp.size() && Disp.get(devID) == null) Disp.set(devID, dev3);
-                        else{
-                            System.err.println("Couldn't add device!");
+                        if (devID == Disp.size()) {
+                            Disp.add(dev3);
+                            dev3.setDevID(devID);
+                        } else if (devID < Disp.size() && Disp.get(devID) == null) {
+                            Disp.set(devID, dev3);
+                            dev3.setDevID(devID);
+                        } else {
+                            System.err.println("Couldn't add device! Check your DevID");
                             return;
                         }
                     }
@@ -361,19 +391,22 @@ public class HWSystem{
                     Ports.get(portID).setEmpty(false);
                     this.NumberOfDisplay--;
                     System.out.println("Device added.");
-                }
-                else{
-                    System.err.println("Couldn't add device! Because it may port is not empty or you reached max device # or Invalid devID");
+                } else {
+                    System.err.println("Couldn't add device! Because it may port is not empty or you reached max device # or Invalid devID or you tried to add Device that it's protocol is null");
                 }
                 break;
 
             case "Sensor":
-                    if(Ports.get(portID).isEmpty() && this.NumberOfSensors > 0 && dev4.getProtocol() != null){
+                if (Ports.get(portID).isEmpty() && this.NumberOfSensors > 0 && dev4.getProtocol() != null) {
                     {
-                        if(devID == Sens.size()) Sens.add(dev4);
-                        else if(devID < Sens.size() && Sens.get(devID) == null) Sens.set(devID, dev4);
-                        else{
-                            System.err.println("Couldn't add device!");
+                        if (devID == Sens.size()) {
+                            Sens.add(dev4);
+                            dev4.setDevID(devID);
+                        } else if (devID < Sens.size() && Sens.get(devID) == null) {
+                            Sens.set(devID, dev4);
+                            dev4.setDevID(devID);
+                        } else {
+                            System.err.println("Couldn't add device! Check your DevID");
                             return;
                         }
                     }
@@ -381,24 +414,23 @@ public class HWSystem{
                     Ports.get(portID).setEmpty(false);
                     this.NumberOfSensors--;
                     System.out.println("Device added.");
-                }
-                else{
-                    System.err.println("Couldn't add device! Because it may port is not empty or you reached max device # or Invalid devID");
+                } else {
+                    System.err.println("Couldn't add device! Because it may port is not empty or you reached max device # or Invalid devID or you tried to add Device that it's protocol is null");
                 }
                 break;
             default:
                 System.err.println("Invalid device type or portID or devID");
                 break;
-            }
+        }
     }
-    
-    public void remDev(int portID){
-        if(portID < 0 || Devices.get(portID) == null || Ports.get(portID).isEmpty() == true || portID >= Ports.size()){
+
+    public void remDev(int portID) {
+        if (portID < 0 || Devices.get(portID) == null || Ports.get(portID).isEmpty() == true || portID >= Ports.size()) {
             System.err.println("Invalid portID. Port  may be 'null', ID may be less than zero or This index is empty already!");
             return;
         }
 
-        if(Devices.get(portID).getState() == State.ON){
+        if (Devices.get(portID).getState() == State.ON) {
             System.err.println("You can't remove device while it's ON");
             return;
         }
@@ -408,97 +440,41 @@ public class HWSystem{
 
         switch (temproryDev) {
             case "WirelessIO":
-                    ListIterator<WirelessIO> iterator = wireless.listIterator();
-                    int index = 0;
+                if (wireless.get(Devices.get(portID).getDevID()) == null) {
+                    System.err.println("Invalid DevID!");
+                    return;
+                }
+                wireless.set(Devices.get(portID).getDevID(), null);
+                System.out.println("Device removed.");
 
-                    while (iterator.hasNext()) {
-                        WirelessIO current = iterator.next();
-
-                        if (current == null) {
-                            index++;
-                            continue;
-                        }
-
-                        if (current == Devices.get(portID)) {
-                            wireless.set(index, null); // index ile erişip null yapıyoruz
-                            this.NumberOfWirelessIO++;
-                            System.out.println("Device removed.");
-                            break;
-                        }
-
-                        index++;
-                    }
                 break;
             case "MotorDriver":
-                    ListIterator<MotorDriver> iterator1 = MotDev.listIterator();
-                    index = 0;
-                    
-                    while (iterator1.hasNext()) {
-                        MotorDriver current = iterator1.next();
-                    
-                        if (current == null) {
-                            index++;
-                            continue;
-                        }
-                    
-                        if (current == Devices.get(portID)) {
-                            MotDev.set(index, null);
-                            this.NumberOfMotorDrivers++;
-                            System.out.println("Device removed.");
-                            break;
-                        }
-                    
-                        index++;
-                    }
-            
+                if (MotDev.get(Devices.get(portID).getDevID()) == null) {
+                    System.err.println("Invalid DevID!");
+                    return;
+                }
+                MotDev.set(Devices.get(portID).getDevID(), null);
+                System.out.println("Device removed.");
+
                 break;
             case "Display":
-                    ListIterator<Display> iterator2 = Disp.listIterator();
-                    index = 0;
-                    
-                    while (iterator2.hasNext()) {
-                        Display current = iterator2.next();
-                    
-                        if (current == null) {
-                            index++;
-                            continue;
-                        }
-                    
-                        if (current == Devices.get(portID)) {
-                            Disp.set(index, null);
-                            this.NumberOfDisplay++;
-                            System.out.println("Device removed.");
-                            break;
-                        }
-                    
-                        index++;
-                    }
-            
+                if (Disp.get(Devices.get(portID).getDevID()) == null) {
+                    System.err.println("Invalid DevID!");
+                    return;
+                }
+                Disp.set(Devices.get(portID).getDevID(), null);
+                System.out.println("Device removed.");
+
                 break;
             case "TempSensor Sensor":
             case "IMUSensor Sensor":
-                    ListIterator<Sensor> iterator3 = Sens.listIterator();
-                    index = 0;
-                    
-                    while (iterator3.hasNext()) {
-                        Sensor current = iterator3.next();
-                    
-                        if (current == null) {
-                            index++;
-                            continue;
-                        }
-                    
-                        if (current == Devices.get(portID)) {
-                            Sens.set(index, null);
-                            this.NumberOfSensors++;
-                            System.out.println("Device removed.");
-                            break;
-                        }
-                    
-                        index++;
-                    }
-            
-                    
+                if (Sens.get(Devices.get(portID).getDevID()) == null) {
+                    System.err.println("Invalid DevID!");
+                    return;
+                }
+                Sens.set(Devices.get(portID).getDevID(), null);
+                System.out.println("Device removed.");
+
                 break;
 
             default:
@@ -510,7 +486,7 @@ public class HWSystem{
         Ports.get(portID).setEmpty(true);
     }
 
-    public void list(){
+    public void list() {
         System.out.println("list of ports:");
         ListIterator<Protocol> portIterator = Ports.listIterator();
         int i = 0;
@@ -526,97 +502,15 @@ public class HWSystem{
             }
 
             if (Devices.get(i) != null) {
-                String tempDevTypeString = Devices.get(i).getDevType();
-
-                switch (tempDevTypeString) {
-
-                    case "WirelessIO": {
-                        ListIterator<WirelessIO> wirelessIterator = wireless.listIterator();
-                        int j = 0;
-                        while (wirelessIterator.hasNext()) {
-                            WirelessIO w = wirelessIterator.next();
-                            if (w == null) {
-                                j++;
-                                continue;
-                            }
-                            if (w == Devices.get(i)) {
-                                System.out.println(w.getName() + " " + w.getDevType() + " " + j + " " + w.getState());
-                                break;
-                            }
-                            j++;
-                        }
-                        break;
-                    }
-
-                    case "MotorDriver": {
-                        ListIterator<MotorDriver> motorIterator = MotDev.listIterator();
-                        int j = 0;
-                        while (motorIterator.hasNext()) {
-                            MotorDriver m = motorIterator.next();
-                            if (m == null) {
-                                j++;
-                                continue;
-                            }
-                            if (m == Devices.get(i)) {
-                                System.out.println(m.getName() + " " + m.getDevType() + " " + j + " " + m.getState());
-                                break;
-                            }
-                            j++;
-                        }
-                        break;
-                    }
-
-                    case "Display": {
-                        ListIterator<Display> dispIterator = Disp.listIterator();
-                        int j = 0;
-                        while (dispIterator.hasNext()) {
-                            Display d = dispIterator.next();
-                            if (d == null) {
-                                j++;
-                                continue;
-                            }
-                            if (d == Devices.get(i)) {
-                                System.out.println(d.getName() + " " + d.getDevType() + " " + j + " " + d.getState());
-                                break;
-                            }
-                            j++;
-                        }
-                        break;
-                    }
-
-                    case "TempSensor Sensor":
-                    case "IMUSensor Sensor": {
-                        ListIterator<Sensor> sensorIterator = Sens.listIterator();
-                        int j = 0;
-                        while (sensorIterator.hasNext()) {
-                            Sensor s = sensorIterator.next();
-                            if (s == null) {
-                                j++;
-                                continue;
-                            }
-                            if (s == Devices.get(i)) {
-                                System.out.println(s.getName() + " " + s.getDevType() + " " + j + " " + s.getState());
-                                break;
-                            }
-                            j++;
-                        }
-                        break;
-                    }
-
-                    default:
-                        System.err.println("Wrong devType!");
-                        break;
-                }
+                System.out.println(Devices.get(i).getName() + " " + Devices.get(i).getDevType() + " " + Devices.get(i).getDevID() + " " + Devices.get(i).getState());
             } else {
                 System.out.println();
             }
-
             i++;
         }
     }
 
-
-    public void listDev(String DevTType){
+    public void listDev(String DevTType) {
 
         System.out.println("list of " + DevTType + "s:");
         ListIterator<Protocol> portIterator = Ports.listIterator();
@@ -632,167 +526,91 @@ public class HWSystem{
 
             if (Devices.get(i).getDevType().contains(DevTType)) {
 
-                if (DevTType.contains("WirelessIO")) {
-                    ListIterator<WirelessIO> wirelessIterator = wireless.listIterator();
-                    int j = 0;
-                    while (wirelessIterator.hasNext()) {
-                        WirelessIO w = wirelessIterator.next();
-                        if (w == null) {
-                            j++;
-                            continue;
-                        }
-                        if (Devices.get(i) == w) {
-                            System.out.println(w.getName() + " " + j + " " + i + " " + w.getProtocol());
-                            break;
-                        }
-                        j++;
-                    }
-
-                } else if (DevTType.contains("MotorDriver")) {
-                    ListIterator<MotorDriver> motIterator = MotDev.listIterator();
-                    int j = 0;
-                    while (motIterator.hasNext()) {
-                        MotorDriver m = motIterator.next();
-                        if (m == null) {
-                            j++;
-                            continue;
-                        }
-                        if (Devices.get(i) == m) {
-                            System.out.println(m.getName() + " " + j + " " + i + " " + m.getProtocol());
-                            break;
-                        }
-                        j++;
-                    }
-
-                } else if (DevTType.contains("Display")) {
-                    ListIterator<Display> dispIterator = Disp.listIterator();
-                    int j = 0;
-                    while (dispIterator.hasNext()) {
-                        Display d = dispIterator.next();
-                        if (d == null) {
-                            j++;
-                            continue;
-                        }
-                        if (Devices.get(i) == d) {
-                            System.out.println(d.getName() + " " + j + " " + i + " " + d.getProtocol());
-                            break;
-                        }
-                        j++;
-                    }
-
-                } else if (DevTType.contains("Sensor")) {
-                    ListIterator<Sensor> sensIterator = Sens.listIterator();
-                    int j = 0;
-                    while (sensIterator.hasNext()) {
-                        Sensor s = sensIterator.next();
-                        if (s == null) {
-                            j++;
-                            continue;
-                        }
-                        if (Devices.get(i) == s) {
-                            System.out.println(s.getName() + " " + j + " " + i + " " + s.getProtocol());
-                            break;
-                        }
-                        j++;
-                    }
-
-                } else {
-                    System.err.println("Invalid Device Type please check your type!");
-                    return;
-                }
+                System.out.println(Devices.get(i).getName() + " " + Devices.get(i).getDevID() + " " + Devices.get(i).getPortID() + " " + Devices.get(i).getProtocol());
             }
-
             i++;
-        }
 
+        }
     }
 
-    public void readSensor(int DevID){
-        if(DevID < 0 || DevID >= Sens.size()){
+    public void readSensor(int DevID) {
+
+        if (Sens.get(DevID) == null) {
+            System.err.println("This DevID index does not have a device!");
+            return;
+        }
+
+        if (DevID < 0 || DevID >= Sens.size()) {
             System.err.println("Invalid DevID! Check it! DevID must be > 0 and < size!");
             return;
         }
-        
-        if(Sens.get(DevID) == null){
-            System.err.println("This DevID index does not have a device!");
-            return;
-        }else if(Disp.get(DevID).getState() == State.ON){
+
+        if (Sens.get(DevID).getState() == State.ON) {
             System.out.println(Sens.get(DevID).getName() + " " + Sens.get(DevID).getDevType() + ": " + Sens.get(DevID).data2String());
-            Protocol tempProtocol = Sens.get(DevID).getProtocol();
-            int tempIndex = getPortIndex(tempProtocol);
-            PortFileAction(tempIndex, "Reading.");
-        }
-        else{
+            PortsFileHelper.add("" + Sens.get(DevID).getPortID() + " " + Sens.get(DevID).getProtocol().read());
+
+        } else {
             System.err.println("This device is off! Turn it on to use!");
         }
     }
 
-    public void printDisplay(int DevID, String str){
-        if(DevID < 0 || DevID >= Disp.size()){
+    public void printDisplay(int DevID, String str) {
+        if (DevID < 0 || DevID >= Disp.size()) {
             System.err.println("Invalid ID!");
             return;
         }
-        if(Disp.get(DevID).getState() == State.OFF){
+        if (Disp.get(DevID).getState() == State.OFF) {
             System.err.println("This device is off! Please turn it on to use!");
             return;
         }
-        if(Disp.get(DevID) == null){
+        if (Disp.get(DevID) == null) {
             System.err.println("This DevID index does not have a device!");
             return;
         }
-        
+
         Disp.get(DevID).printData(str);
-        Protocol temProtocol = Disp.get(DevID).getProtocol();
-        int tempIndex = getPortIndex(temProtocol);
-        PortFileAction(tempIndex, "Writing \"" + str + "\".");
+        PortsFileHelper.add("" + Disp.get(DevID).getPortID() + " " + Disp.get(DevID).getProtocol().write(str));
     }
 
-    public void readWireless(int DevID){
-        if(DevID < 0 || DevID >= wireless.size() || wireless.get(DevID) == null){
+    public void readWireless(int DevID) {
+        if (DevID < 0 || DevID >= wireless.size() || wireless.get(DevID) == null) {
             System.err.println("Invalid ID!");
             return;
         }
-        if(wireless.get(DevID).getState() == State.OFF){
+        if (wireless.get(DevID).getState() == State.OFF) {
             System.err.println("This device is off! Please turn it on to use!");
             return;
         }
-        
+
         System.out.println(wireless.get(DevID).recvData());
-        Protocol temProtocol = wireless.get(DevID).getProtocol();
-        int tempIndex = getPortIndex(temProtocol);
-        PortFileAction(tempIndex, "Reading.");
+        PortsFileHelper.add("" + wireless.get(DevID).getPortID() + " " + wireless.get(DevID).getProtocol().read());
     }
 
-    public void writeWireless(int DevID, String str){
-        if(DevID < 0 || DevID >= wireless.size() || wireless.get(DevID) == null){
+    public void writeWireless(int DevID, String str) {
+        if (DevID < 0 || DevID >= wireless.size() || wireless.get(DevID) == null) {
             System.err.println("Invalid ID!");
             return;
         }
-        if(wireless.get(DevID).getState() == State.OFF){
+        if (wireless.get(DevID).getState() == State.OFF) {
             System.err.println("This device is off! Please turn it on to use!");
             return;
         }
-        
+
         wireless.get(DevID).sendData(str);
-        Protocol temProtocol = wireless.get(DevID).getProtocol();
-        int tempIndex = getPortIndex(temProtocol);
-        PortFileAction(tempIndex, "Writing \"" + str + "\".");
+        PortsFileHelper.add("" + wireless.get(DevID).getPortID() + " " + wireless.get(DevID).getProtocol().write(str));
     }
 
-    public void setMotorSpeed(int DevID, int sp){
-        if(DevID < 0 || DevID >= MotDev.size() || MotDev.get(DevID) == null){
+    public void setMotorSpeed(int DevID, int sp) {
+        if (DevID < 0 || DevID >= MotDev.size() || MotDev.get(DevID) == null) {
             System.err.println("Invalid ID!");
             return;
         }
-        if(MotDev.get(DevID).getState() == State.OFF){
+        if (MotDev.get(DevID).getState() == State.OFF) {
             System.err.println("This device is off! Please turn it on to use!");
             return;
         }
-        
+
         MotDev.get(DevID).setMotorSpeed(sp);
-        Protocol temProtocol = MotDev.get(DevID).getProtocol();
-        int tempIndex = getPortIndex(temProtocol);
-        PortFileAction(tempIndex, "Writing \"" + sp + "\".");
+        PortsFileHelper.add("" + MotDev.get(DevID).getPortID() + " " + MotDev.get(DevID).getProtocol().write("" + sp + ""));
     }
 }
-
