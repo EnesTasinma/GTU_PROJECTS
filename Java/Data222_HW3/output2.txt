@@ -1,11 +1,53 @@
-java -cp build Main.Main config2.txt
 Device added.
-list of ports:
-0 I2C occupied MPU6050 IMUSensor Sensor 0 OFF
-1 SPI empty 
-2 I2C empty 
-3 UART empty 
-list of Sensors:
-MPU6050 0 0 I2C
+Device added.
+Device added.
+Device added.
 MPU6050: Turning ON.
-Exiting ...
+BME280: Turning ON.
+GY951: Turning ON.
+DHT11: Turning ON.
+GY951 IMUSensor Sensor: Accel: 1.00, Rot: 0.50.
+MPU6050 IMUSensor Sensor: Accel: 1.00, Rot: 0.50.
+DHT11 TempSensor Sensor: Temperature: 24.00C.
+BME280 TempSensor Sensor: Temperature: 24.00C.
+MPU6050: Turning OFF.
+BME280: Turning OFF.
+GY951: Turning OFF.
+DHT11: Turning OFF.
+Device removed.
+Device removed.
+Device removed.
+Device removed.
+Device added.
+Device added.
+LCD: Turning ON.
+OLED: Turning ON.
+OLED: Printing "Hello".
+LCD: Printing "Hello".
+LCD: Turning OFF.
+OLED: Turning OFF.
+Device removed.
+Device removed.
+Device added.
+Device added.
+PCA9685: Turning ON.
+SparkFunMD: Turning ON.
+PCA9685: Setting speed to 10.
+SparkFunMD: Setting speed to 15.
+PCA9685: Turning OFF.
+SparkFunMD: Turning OFF.
+Device removed.
+Device removed.
+Device added.
+Device added.
+Wifi: Turning ON.
+Bluetooth: Turning ON.
+Wifi: Sending "Hello".
+Bluetooth: Sending "Hello".
+Wifi: Received "Some Data".
+Bluetooth: Received "Some Data".
+Wifi: Turning OFF.
+Bluetooth: Turning OFF.
+Device removed.
+Device removed.
+Exitting ...

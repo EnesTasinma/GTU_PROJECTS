@@ -6,16 +6,29 @@ import java.util.LinkedList;
 import java.util.Queue;
 import java.util.Scanner;
 
+/**
+ * Entry point for the embedded hardware simulation program.
+ * Reads configuration and listens for user commands to manipulate the system.
+ */
 public class Main {
 
+    /**
+     * Main method. Initializes the HWSystem with configuration parameters
+     * and processes user commands in two phases:
+     * <ul>
+     *   <li>Phase 1: Collect commands via user input</li>
+     *   <li>Phase 2: Execute each command using an iterator</li>
+     * </ul>
+     *
+     * @param args Command line arguments: config file path and logs directory path
+     */
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         HWSystem sys = new HWSystem();
-        sys.readConfigFile(args[0]);
+        sys.readConfigFile(args[0], args[1]);
 
         Queue<String> inputQueue = new LinkedList<>();
 
-        // 1. AŞAMA: KULLANICIDAN KOMUTLARI TOPLA
         while (true) {
             String command = scanner.nextLine().trim();
             if (command.isEmpty()) {
@@ -29,7 +42,6 @@ public class Main {
             }
         }
 
-        // 2. AŞAMA: ITERATOR İLE KOMUTLARI TEK TEK İŞLE
         Iterator<String> it = inputQueue.iterator();
         while (it.hasNext()) {
             String command = it.next();
@@ -142,7 +154,7 @@ public class Main {
 
                 case "exit":
                     System.out.println("Exiting ...");
-                    sys.WriteToPorts();
+                    sys.exit();
                     break;
 
                 default:
@@ -151,6 +163,5 @@ public class Main {
         }
 
         scanner.close();
-
     }
 }

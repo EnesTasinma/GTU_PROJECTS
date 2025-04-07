@@ -1,0 +1,11 @@
+Device added.
+Device added.
+MPU6050: Turning ON.
+GY951: Turning ON.
+GY951 IMUSensor Sensor: Accel: 1.00, Rot: 0.50.
+MPU6050 IMUSensor Sensor: Accel: 1.00, Rot: 0.50.
+MPU6050: Turning OFF.
+GY951: Turning OFF.
+Device removed.
+Device removed.
+Exitting ...

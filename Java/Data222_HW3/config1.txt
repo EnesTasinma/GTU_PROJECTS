@@ -1,4 +1,4 @@
-Port Configuration: I2C,SPI,OneWire,UART
+Port Configuration: OneWire,I2C,SPI,UART
 # of sensors:1
 # of displays:1
 # of wireless adapters:1

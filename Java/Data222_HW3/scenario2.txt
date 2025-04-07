@@ -1,15 +1,53 @@
-addDev OLED 0 0
-addDev PCA9685 0 1
-addDev GY951 100 0
-addDev MPU6050 0 0
-addDev BME280 0 0
-addDev GY951 3 0
-addDev Blabla 3 0
-list ports
-turnON 1
-list Sensor
-readSensor 0
-turnON 0
-rmDev 0
-printDisplay 0 blabla
-exit
+addDev DHT11 3 2        // OK
+addDev BME280 1 3       // OK
+addDev GY951 2 0        // OK
+addDev MPU6050 0 1      // OK
+turnON 0                // OK
+turnON 1                // OK
+turnON 2                // OK
+turnON 3                // OK
+readSensor 0            // OK
+readSensor 1            // OK
+readSensor 2            // OK
+readSensor 3            // OK
+turnOFF 0               // OK
+turnOFF 1               // OK
+turnOFF 2               // OK
+turnOFF 3               // OK
+rmDev 0                 // OK
+rmDev 1                 // OK
+rmDev 2                 // OK
+rmDev 3                 // OK
+addDev LCD 0 1          // OK
+addDev OLED 1 0         // OK
+turnON 0                // OK
+turnON 1                // OK
+printDisplay 0 Hello    // OK
+printDisplay 1 Hello    // OK
+turnOFF 0               // OK
+turnOFF 1               // OK
+rmDev 0                 // OK
+rmDev 1                 // OK
+addDev PCA9685 0 0      // OK
+addDev SparkFunMD 1 1   // OK
+turnON 0                // OK
+turnON 1                // OK
+setMotorSpeed 0 10      // OK
+setMotorSpeed 1 15      // OK
+turnOFF 0               // OK
+turnOFF 1               // OK
+rmDev 0                 // OK
+rmDev 1                 // OK
+addDev Wifi 1 0         // OK
+addDev Bluetooth 2 1    // OK
+turnON 1                // OK
+turnON 2                // OK
+writeWireless 0 Hello   // OK
+writeWireless 1 Hello   // OK
+readWireless 0          // OK
+readWireless 1          // OK
+turnOFF 1               // OK
+turnOFF 2               // OK
+rmDev 1                 // OK
+rmDev 2                 // OK
+exit                    // OK

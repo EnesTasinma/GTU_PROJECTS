@@ -4,38 +4,63 @@ import HWSystem.Devices.*;
 import HWSystem.Protocols.*;
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Scanner;
-import java.util.Stack;
 
+/**
+ * HWSystem class represents the central controller that manages ports and devices.
+ * It allows configuration, adding/removing devices, and communicating with them.
+ */
 public class HWSystem {
 
+    /** List of communication ports (I2C, SPI, UART, OneWire). */
     private ArrayList<Protocol> Ports;
-    private ArrayList<Device> Devices;
-    private ArrayList<MotorDriver> MotDev;
-    private ArrayList<Sensor> Sens;
-    private ArrayList<WirelessIO> wireless;
-    private ArrayList<Display> Disp;
-    private ArrayList<String> PortsFileHelper;
 
+    /** List of all connected devices. */
+    private ArrayList<Device> Devices;
+ 
+    /** List of motor driver devices. */
+    private ArrayList<MotorDriver> MotDev;
+ 
+    /** List of sensor devices. */
+    private ArrayList<Sensor> Sens;
+ 
+    /** List of wireless I/O devices. */
+    private ArrayList<WirelessIO> wireless;
+ 
+    /** List of display devices. */
+    private ArrayList<Display> Disp;
+ 
+    /** Number of sensor devices allowed. */
     private int NumberOfSensors;
+ 
+    /** Number of display devices allowed. */
     private int NumberOfDisplay;
+ 
+    /** Number of wireless I/O devices allowed. */
     private int NumberOfWirelessIO;
+ 
+    /** Number of motor drivers allowed. */
     private int NumberOfMotorDrivers;
 
-    // Constructor
+    
+    /**
+     * Default constructor for the HWSystem.
+     */
     public HWSystem() {
-
     }
 
-    // Method to read configuration file and assign values
-    public void readConfigFile(String filename) {
+    /**
+     * Reads a configuration file and sets up ports and device limits accordingly.
+     *
+     * @param filename  the path to the configuration file
+     * @param Directory the directory for storing log files
+     */
+    public void readConfigFile(String filename, String Directory) {
 
         //Initialize lists properly with a loop
         this.Ports = new ArrayList<>();
@@ -44,7 +69,6 @@ public class HWSystem {
         this.Sens = new ArrayList<>();
         this.wireless = new ArrayList<>();
         this.Disp = new ArrayList<>();
-        this.PortsFileHelper = new ArrayList<>();
 
         try {
             Scanner scanner = new Scanner(new File(filename));
@@ -79,12 +103,14 @@ public class HWSystem {
                     portList.add(port.trim());
                 }
             }
-
+            
+            int counter = 0;
             // Step 3: Initialize Ports
             Ports = new ArrayList<>();
             while (!portList.isEmpty()) {
                 String portType = portList.poll(); // retrieves and removes the head
-                Ports.add(createProtocolInstance(portType));
+                Ports.add(createProtocolInstance(portType, counter, Directory));
+                counter++;
             }
 
             Iterator<Protocol> portIterator = Ports.iterator();
@@ -95,30 +121,7 @@ public class HWSystem {
 
             scanner.close();
 
-            Iterator<Protocol> iterator = Ports.iterator();
-            int index = 0;
-
-            while (iterator.hasNext()) {
-                Protocol protocol = iterator.next();
-                String protocolName = protocol.getProtocolName();
-
-                String fileName;
-
-                fileName = protocolName + "_" + index + ".log";
-
-                File logFile = new File("logs/" + fileName);
-                try {
-                    logFile.createNewFile();
-
-                    FileWriter writer = new FileWriter(logFile);
-                    writer.write("Port Opened.\n");
-                    writer.close();
-                } catch (IOException e) {
-                    System.out.println(fileName + " cannot be created: " + e.getMessage());
-                }
-
-                index++;
-            }
+            
 
         } catch (FileNotFoundException e) {
             System.err.println("Config file not found: " + e.getMessage());
@@ -127,69 +130,35 @@ public class HWSystem {
         }
     }
 
-    // Method to create protocol instances dynamically
-    public Protocol createProtocolInstance(String protocolName) {
+    /**
+     * Creates and returns an instance of the corresponding protocol.
+     *
+     * @param protocolName the name of the protocol
+     * @param CtNum        the port number
+     * @param Dir          the directory for logs
+     * @return the protocol instance
+     */
+    public Protocol createProtocolInstance(String protocolName, int CtNum, String Dir) {
         switch (protocolName) {
             case "SPI":
-                return new SPI();
+                return new SPI(CtNum, Dir);
             case "UART":
-                return new UART();
+                return new UART(CtNum, Dir);
             case "I2C":
-                return new I2C();
+                return new I2C(CtNum, Dir);
             case "OneWire":
-                return new OneWire();
+                return new OneWire(CtNum, Dir);
             default:
                 System.err.println("Unknown Port" + protocolName);
                 return null;
         }
     }
 
-    public void PortFileAction(int portIndex, String operation) {
-        if (portIndex < 0 || portIndex >= Ports.size()) {
-            System.err.println("Error: Invalid port index " + portIndex);
-            return;
-        }
-
-        String protocolLabel = Ports.get(portIndex).getProtocolName();
-        String fileName = protocolLabel + "_" + portIndex + ".log";
-        File file = new File("logs/" + fileName);
-
-        Stack<String> actionStack = new Stack<>();
-        actionStack.push(operation);
-
-        if (file.exists()) {
-            try (Scanner reader = new Scanner(file)) {
-                while (reader.hasNextLine()) {
-                    actionStack.push(reader.nextLine());
-                }
-            } catch (IOException ex) {
-                System.err.println("Error reading log file: " + ex.getMessage());
-                return;
-            }
-        }
-
-        try (FileWriter output = new FileWriter(file)) {
-            Iterator<String> itr = actionStack.iterator();
-            while (itr.hasNext()) {
-                output.write(itr.next() + "\n");
-            }
-        } catch (IOException ex) {
-            System.err.println("Error writing to log file: " + ex.getMessage());
-        }
-    }
-
-    public void WriteToPorts() {
-        Iterator<String> iterator = PortsFileHelper.iterator();
-        while (iterator.hasNext()) {
-            String line = iterator.next();
-            int spaceIndex = line.indexOf(' ');
-            int index = Integer.parseInt(line.substring(0, spaceIndex).trim());
-            String operation = line.substring(spaceIndex + 1).trim();
-
-            PortFileAction(index, operation);
-        }
-    }
-
+    /**
+     * Turns on the device at the given port if it's valid and off.
+     *
+     * @param portID ID of the port
+     */
     public void turnON(int portID) {
         if (portID < 0 || Ports.get(portID).isEmpty() == true || Devices.get(portID) == null || portID >= Ports.size()) {
             System.err.println("Invalid portID. Port  may be 'null', ID may be less than zero or This index is empty already!");
@@ -200,10 +169,15 @@ public class HWSystem {
             return;
         } else {
             Devices.get(portID).turnON();
-            PortsFileHelper.add("" + portID + " " + Devices.get(portID).getProtocol().write("turnON"));
+            Ports.get(portID).write("turnON");
         }
     }
 
+    /**
+     * Turns off the device at the given port if it's valid and on.
+     *
+     * @param portID ID of the port
+     */
     public void turnOFF(int portID) {
         if (portID < 0 || Devices.get(portID) == null || Ports.get(portID).isEmpty() == true || portID >= Ports.size()) {
             System.err.println("Invalid portID. Port  may be 'null', ID may be less than zero or This index is empty already!");
@@ -214,10 +188,17 @@ public class HWSystem {
             return;
         } else {
             Devices.get(portID).turnOFF();
-            PortsFileHelper.add("" + portID + " " + Devices.get(portID).getProtocol().write("turnOFF"));
+            Ports.get(portID).write("turnOFF");
         }
     }
 
+    /**
+     * Adds a new device to a given port and updates the related lists.
+     *
+     * @param devName name/type of the device
+     * @param portID  port index where device will be added
+     * @param devID   device ID for referencing
+     */
     public void addDev(String devName, int portID, int devID) {
         if (portID >= Ports.size() || portID < 0) {
             System.err.println("Invalid portID!");
@@ -399,6 +380,11 @@ public class HWSystem {
         }
     }
 
+    /**
+     * Removes a device from a given port if it's valid and turned off.
+     *
+     * @param portID the port from which the device will be removed
+     */
     public void remDev(int portID) {
         if (portID < 0 || Devices.get(portID) == null || Ports.get(portID).isEmpty() == true || portID >= Ports.size()) {
             System.err.println("Invalid portID. Port  may be 'null', ID may be less than zero or This index is empty already!");
@@ -461,6 +447,9 @@ public class HWSystem {
         Ports.get(portID).setEmpty(true);
     }
 
+    /**
+     * Lists all ports and their status (occupied/empty) along with device info if available.
+     */
     public void list() {
         System.out.println("list of ports:");
         Iterator<Protocol> portIterator = Ports.listIterator();
@@ -485,9 +474,26 @@ public class HWSystem {
         }
     }
 
+    /**
+     * Lists all devices of a given type (e.g., MotorDriver, WirelessIO, Sensor, Display).
+     *
+     * @param DevTType type of the device
+     */
     public void listDev(String DevTType) {
 
-        System.out.println("list of " + DevTType + "s:");
+        switch(DevTType){
+            case "MotorDriver":
+            case "WirelessIO":
+            case "Sensor":
+            case "Display":
+                System.out.println("list of " + DevTType + "s:");
+                break;
+
+            default:
+                System.err.println("Invalid DevType!");
+                return;
+        }
+
         Iterator<Protocol> portIterator = Ports.listIterator();
         int i = 0;
 
@@ -508,76 +514,123 @@ public class HWSystem {
         }
     }
 
+    /**
+     * Reads sensor data by device ID and prints it.
+     *
+     * @param DevID device ID of the sensor
+     */
     public void readSensor(int DevID) {
-
-        if (Sens.get(DevID) == null) {
-            System.err.println("This DevID index does not have a device!");
-            return;
-        }
 
         if (DevID < 0 || DevID >= Sens.size()) {
             System.err.println("Invalid DevID! Check it! DevID must be > 0 and < size!");
             return;
         }
 
+        if (Sens.get(DevID) == null) {
+            System.err.println("This DevID index does not have a device!");
+            return;
+        }
+
         if (Sens.get(DevID).getState() == State.ON) {
             System.out.println(Sens.get(DevID).getName() + " " + Sens.get(DevID).getDevType() + ": " + Sens.get(DevID).data2String());
-            PortsFileHelper.add("" + Sens.get(DevID).getPortID() + " " + Sens.get(DevID).getProtocol().read());
-
+            Ports.get(Sens.get(DevID).getPortID()).read();
         } else {
             System.err.println("This device is off! Turn it on to use!");
         }
     }
 
+    /**
+     * Sends a string to a display device.
+     *
+     * @param DevID device ID of the display
+     * @param str   the string to print
+     */
     public void printDisplay(int DevID, String str) {
         if (DevID < 0 || DevID >= Disp.size()) {
             System.err.println("Invalid ID!");
             return;
         }
-        if (Disp.get(DevID).getState() == State.OFF) {
-            System.err.println("This device is off! Please turn it on to use!");
-            return;
-        }
+
         if (Disp.get(DevID) == null) {
             System.err.println("This DevID index does not have a device!");
             return;
         }
+        
+        if (Disp.get(DevID).getState() == State.OFF) {
+            System.err.println("This device is off! Please turn it on to use!");
+            return;
+        }
+        
 
         Disp.get(DevID).printData(str);
-        PortsFileHelper.add("" + Disp.get(DevID).getPortID() + " " + Disp.get(DevID).getProtocol().write(str));
+        Ports.get(Disp.get(DevID).getPortID()).write(str);
     }
 
+    /**
+     * Receives data from a wireless I/O device.
+     *
+     * @param DevID device ID of the wireless I/O
+     */
     public void readWireless(int DevID) {
-        if (DevID < 0 || DevID >= wireless.size() || wireless.get(DevID) == null) {
+        if (DevID < 0 || DevID >= wireless.size()) {
             System.err.println("Invalid ID!");
             return;
         }
+
+        if(wireless.get(DevID) == null){
+            System.err.println("This DevID index does not have a device!");
+            return;
+        }
+
         if (wireless.get(DevID).getState() == State.OFF) {
             System.err.println("This device is off! Please turn it on to use!");
             return;
         }
 
         System.out.println(wireless.get(DevID).recvData());
-        PortsFileHelper.add("" + wireless.get(DevID).getPortID() + " " + wireless.get(DevID).getProtocol().read());
+        Ports.get(wireless.get(DevID).getPortID()).read();
     }
 
+    /**
+     * Sends a string over a wireless I/O device.
+     *
+     * @param DevID device ID of the wireless I/O
+     * @param str   the data to send
+     */
     public void writeWireless(int DevID, String str) {
-        if (DevID < 0 || DevID >= wireless.size() || wireless.get(DevID) == null) {
+        if (DevID < 0 || DevID >= wireless.size()) {
             System.err.println("Invalid ID!");
             return;
         }
+
+        if(wireless.get(DevID) == null){
+            System.err.println("This DevID index does not have a device!");
+            return;
+        }
+        
         if (wireless.get(DevID).getState() == State.OFF) {
             System.err.println("This device is off! Please turn it on to use!");
             return;
         }
 
         wireless.get(DevID).sendData(str);
-        PortsFileHelper.add("" + wireless.get(DevID).getPortID() + " " + wireless.get(DevID).getProtocol().write(str));
+        Ports.get(wireless.get(DevID).getPortID()).write(str);
     }
 
+    /**
+     * Sets the speed of a motor driver.
+     *
+     * @param DevID device ID of the motor driver
+     * @param sp    speed value
+     */
     public void setMotorSpeed(int DevID, int sp) {
-        if (DevID < 0 || DevID >= MotDev.size() || MotDev.get(DevID) == null) {
+        if (DevID < 0 || DevID >= MotDev.size()) {
             System.err.println("Invalid ID!");
+            return;
+        }
+
+        if(MotDev.get(DevID) == null){
+            System.err.println("This DevID index does not have a device!");
             return;
         }
         if (MotDev.get(DevID).getState() == State.OFF) {
@@ -586,6 +639,18 @@ public class HWSystem {
         }
 
         MotDev.get(DevID).setMotorSpeed(sp);
-        PortsFileHelper.add("" + MotDev.get(DevID).getPortID() + " " + MotDev.get(DevID).getProtocol().write("" + sp + ""));
+        Ports.get(MotDev.get(DevID).getPortID()).write("" + sp + "");
+    }
+
+    /**
+     * Closes all ports and writes final actions to their logs.
+     */
+    public void exit(){
+        Iterator<Protocol> iterator = Ports.iterator();
+
+            while (iterator.hasNext()) {
+                Protocol protocol = iterator.next();
+                protocol.close();
+            }
     }
 }

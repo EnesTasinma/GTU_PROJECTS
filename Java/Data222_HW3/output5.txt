@@ -1,0 +1,5 @@
+Device added.
+DHT11: Turning ON.
+DHT11: Turning OFF.
+Device removed.
+Exitting ...

@@ -1,5 +1,5 @@
-Port Configuration: I2C,SPI,I2C,UART
-# of sensors:1
-# of displays:1
-# of wireless adapters:1
-# of motor drivers:1
+Port Configuration: I2C,SPI,UART,OneWire
+# of sensors:4
+# of displays:2
+# of wireless adapters:2
+# of motor drivers:2

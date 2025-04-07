@@ -1,0 +1,143 @@
+Device added.
+Device added.
+list of ports:
+0 I2C empty
+1 SPI empty
+2 OneWire occupied DHT11 TempSensor Sensor 2 OFF
+3 OneWire occupied DHT11 TempSensor Sensor 3 OFF
+4 UART empty
+5 UART empty
+6 SPI empty
+7 I2C empty
+Device removed.
+Device removed.
+Device added.
+Device added.
+Device added.
+Device added.
+list of ports:
+0 I2C occupied BME280 TempSensor Sensor 0 OFF
+1 SPI occupied BME280 TempSensor Sensor 1 OFF
+2 OneWire empty
+3 OneWire empty
+4 UART empty
+5 UART empty
+6 SPI occupied BME280 TempSensor Sensor 6 OFF
+7 I2C occupied BME280 TempSensor Sensor 7 OFF
+Device removed.
+Device removed.
+Device removed.
+Device removed.
+Device added.
+Device added.
+Device added.
+Device added.
+list of ports:
+0 I2C empty
+1 SPI occupied GY951 IMUSensor Sensor 1 OFF
+2 OneWire empty
+3 OneWire empty
+4 UART occupied GY951 IMUSensor Sensor 4 OFF
+5 UART occupied GY951 IMUSensor Sensor 5 OFF
+6 SPI occupied GY951 IMUSensor Sensor 6 OFF
+7 I2C empty
+Device removed.
+Device removed.
+Device removed.
+Device removed.
+Device added.
+Device added.
+list of ports:
+0 I2C occupied MPU6050 IMUSensor Sensor 0 OFF
+1 SPI empty
+2 OneWire empty
+3 OneWire empty
+4 UART empty
+5 UART empty
+6 SPI empty
+7 I2C occupied MPU6050 IMUSensor Sensor 7 OFF
+Device removed.
+Device removed.
+Device added.
+Device added.
+list of ports:
+0 I2C occupied LCD Display 0 OFF
+1 SPI empty
+2 OneWire empty
+3 OneWire empty
+4 UART empty
+5 UART empty
+6 SPI empty
+7 I2C occupied LCD Display 7 OFF
+Device removed.
+Device removed.
+Device added.
+Device added.
+list of ports:
+0 I2C empty
+1 SPI occupied OLED Display 1 OFF
+2 OneWire empty
+3 OneWire empty
+4 UART empty
+5 UART empty
+6 SPI occupied OLED Display 6 OFF
+7 I2C empty
+Device removed.
+Device removed.
+Device added.
+Device added.
+list of ports:
+0 I2C occupied PCA9685 MotorDriver 0 OFF
+1 SPI empty
+2 OneWire empty
+3 OneWire empty
+4 UART empty
+5 UART empty
+6 SPI empty
+7 I2C occupied PCA9685 MotorDriver 7 OFF
+Device removed.
+Device removed.
+Device added.
+Device added.
+list of ports:
+0 I2C empty
+1 SPI occupied SparkFunMD MotorDriver 1 OFF
+2 OneWire empty
+3 OneWire empty
+4 UART empty
+5 UART empty
+6 SPI occupied SparkFunMD MotorDriver 6 OFF
+7 I2C empty
+Device removed.
+Device removed.
+Device added.
+Device added.
+Device added.
+Device added.
+list of ports:
+0 I2C empty
+1 SPI occupied Wifi WirelessIO 1 OFF
+2 OneWire empty
+3 OneWire empty
+4 UART occupied Wifi WirelessIO 4 OFF
+5 UART occupied Wifi WirelessIO 5 OFF
+6 SPI occupied Wifi WirelessIO 6 OFF
+7 I2C empty
+Device removed.
+Device removed.
+Device removed.
+Device removed.
+Device added.
+Device added.
+list of ports:
+0 I2C empty
+1 SPI empty
+2 OneWire empty
+3 OneWire empty
+4 UART occupied Bluetooth WirelessIO 4 OFF
+5 UART occupied Bluetooth WirelessIO 5 OFF
+6 SPI empty
+7 I2C empty
+Device removed.
+Device removed.
+Exitting ...
