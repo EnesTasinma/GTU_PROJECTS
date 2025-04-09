@@ -1,5 +1,6 @@
 /**
- * Entry point for the Planetary System CLI program.
+ * Entry point of the program.
+ * Initializes and starts the command-line interface for the planetary system.
  */
 public class Main {
     public static void main(String[] args) {

@@ -2,16 +2,31 @@ import java.util.Scanner;
 import java.util.Stack;
 
 /**
- * Handles the command-line interface for interacting with the planetary system.
+ * Processes user commands from the terminal and interacts with the PlanetarySystem.
+ * This class handles command parsing and calls the appropriate methods in the system.
  */
 public class CommandProcessor {
     private PlanetarySystem system = new PlanetarySystem();
 
+    /**
+     * Starts the command loop. Waits for user input and handles supported commands:
+     * 
+     * Commands:
+     * - create system [name] [temp] [pressure] [humidity] [radiation]
+     * - addPlanet [name] [parentName] [temp] [pressure] [humidity] [radiation]
+     * - addSatellite [name] [parentName] [temp] [pressure] [humidity] [radiation]
+     * - findRadiationAnomalies [threshold]
+     * - getPathTo [name]
+     * - printMissionReport [optionalName]
+     * - exit
+     */
     public void run() {
         Scanner scanner = new Scanner(System.in);
         System.out.println("Welcome to the Deep Space Planetary System CLI");
+        System.out.println("Enter the commands!");
 
         while (true) {
+            System.out.print("> ");
             String line = scanner.nextLine();
             String[] tokens = line.split(" ");
 
@@ -58,10 +73,10 @@ public class CommandProcessor {
                         System.out.println("Exiting...");
                         return;
                     default:
-                        System.out.println("Unknown command.");
+                        System.err.println("Unknown command.");
                 }
             } catch (Exception e) {
-                System.out.println("Invalid command or parameters.");
+                System.err.println("Invalid command or parameters.");
             }
         }
     }
