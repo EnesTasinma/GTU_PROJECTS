@@ -1,0 +1,13 @@
+T,T,T,T,T,T,T,T,T,T
+ , , , ,T,T, , , ,T
+T, ,T, , , , ,T, ,T
+T, ,T,T,T,T, ,T, ,T
+T, ,T, , , , ,T,T,T
+T, ,T, ,T, , , , ,T
+T, ,T, ,T,T,T,T,T,T
+T, ,T, , , , , , ,T
+T, ,T,T,T,T, ,T, ,T
+T, , ,T, ,T,B,T,T,T
+The Number of Flowers: 2
+Botanist coordinates: (9, 6)
+Water bottle size: 98
