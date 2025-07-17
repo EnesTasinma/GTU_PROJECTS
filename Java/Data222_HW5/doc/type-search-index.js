@@ -1,0 +1,1 @@
+typeSearchIndex = [{"l":"All Classes and Interfaces","u":"allclasses-index.html"},{"p":"<Unnamed>","l":"Main"},{"p":"<Unnamed>","l":"MyHeap"},{"p":"<Unnamed>","l":"MyPriorityQueue"},{"p":"<Unnamed>","l":"MyTask"},{"p":"<Unnamed>","l":"MyUser"}];updateSearchResults();

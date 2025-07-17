@@ -1,13 +1,13 @@
-addDev MPU6050 0 1  // OK
-addDev BME280 0 0   // Port Occupied
-addDev GY951 3 1    // OK
-addDev GY951 3 0    // DevID occupied
-turnON 0            // OK
-turnON 3            // OK
-readSensor 0        // OK (Read GY951)
-readSensor 1        // OK (Read MPU6050)
-turnOFF 0           // OK
-turnOFF 3           // OK
-rmDev 0             // OK
-rmDev 3             // OK
-exit                // OK
+addDev MPU6050 0 0  
+addDev BME280 0 1 
+addDev GY951 3 0  
+addDev GY951 3 1  
+turnON 0          
+turnON 3          
+readSensor 0      
+readSensor 1      
+turnOFF 0         
+turnOFF 3         
+rmDev 0           
+rmDev 3           
+exit              

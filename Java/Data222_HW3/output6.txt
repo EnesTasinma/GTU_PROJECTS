@@ -1,6 +1,7 @@
+java -cp build Main.Main config6.txt ./logs
 list of ports:
 0 I2C empty
 1 SPI empty
 2 OneWire empty
 3 UART empty
-Exitting ...
+Exiting ...

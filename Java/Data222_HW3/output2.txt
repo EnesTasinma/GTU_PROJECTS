@@ -1,18 +1,19 @@
+java -cp build Main.Main config2.txt ./logs
 Device added.
 Device added.
 Device added.
 Device added.
 MPU6050: Turning ON.
 BME280: Turning ON.
-GY951: Turning ON.
+GY_951: Turning ON.
 DHT11: Turning ON.
-GY951 IMUSensor Sensor: Accel: 1.00, Rot: 0.50.
-MPU6050 IMUSensor Sensor: Accel: 1.00, Rot: 0.50.
-DHT11 TempSensor Sensor: Temperature: 24.00C.
-BME280 TempSensor Sensor: Temperature: 24.00C.
+GY_951 IMUSensor Sensor: Accel: 1.00, Rot: 0.50
+MPU6050 IMUSensor Sensor: Accel: 1.00, Rot: 0.50
+DHT11 TempSensor Sensor: Temp: 24.00C.
+BME280 TempSensor Sensor: Temp: 24.00C.
 MPU6050: Turning OFF.
 BME280: Turning OFF.
-GY951: Turning OFF.
+GY_951: Turning OFF.
 DHT11: Turning OFF.
 Device removed.
 Device removed.
@@ -50,4 +51,4 @@ Wifi: Turning OFF.
 Bluetooth: Turning OFF.
 Device removed.
 Device removed.
-Exitting ...
+Exiting ...

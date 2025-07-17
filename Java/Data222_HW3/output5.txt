@@ -1,5 +1,6 @@
+java -cp build Main.Main config5.txt ./logs
 Device added.
 DHT11: Turning ON.
 DHT11: Turning OFF.
 Device removed.
-Exitting ...
+Exiting ...
